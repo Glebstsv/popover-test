@@ -2,13 +2,13 @@ class Popover {
   constructor() {
     this.popovers = new Map();
     this.currentPopover = null;
-    
+
     this.init();
   }
 
   init() {
     const elements = document.querySelectorAll('[data-toggle="popover"]');
-    
+
     elements.forEach((element) => {
       this.add(element);
     });
@@ -46,10 +46,10 @@ class Popover {
 
       if (this.popovers.get(element).isVisible) {
         this.hide(element);
+      } else if (this.currentPopover && this.currentPopover !== element) {
+        this.hide(this.currentPopover);
+        this.show(element);
       } else {
-        if (this.currentPopover && this.currentPopover !== element) {
-          this.hide(this.currentPopover);
-        }
         this.show(element);
       }
     });
@@ -84,15 +84,12 @@ class Popover {
       popoverData.popoverElement = this.createPopoverElement(popoverData.config);
     }
 
-    // Сначала добавляем в DOM (но скрыто)
     popoverData.popoverElement.style.visibility = 'hidden';
     popoverData.popoverElement.style.display = 'block';
     document.body.append(popoverData.popoverElement);
 
-    // Затем позиционируем
     this.updatePosition(element, popoverData.popoverElement);
 
-    // Показываем
     popoverData.popoverElement.style.visibility = 'visible';
 
     popoverData.isVisible = true;
@@ -145,25 +142,21 @@ class Popover {
     const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
     const scrollLeft = window.pageXOffset || document.documentElement.scrollLeft;
 
-    // Рассчитываем позицию по центру над кнопкой
-    const top = triggerRect.top + scrollTop - popoverRect.height - 8; // 8px отступ сверху
-    
-    // Центрируем по горизонтали: середина кнопки - половина ширины popover'а
+    const top = triggerRect.top + scrollTop - popoverRect.height - 8;
     const triggerCenter = triggerRect.left + scrollLeft + (triggerRect.width / 2);
     const left = triggerCenter - (popoverRect.width / 2);
 
-    popoverElement.style.top = `${top}px`;
-    popoverElement.style.left = `${left}px`;
-    
-    // Убедимся, что popover не выходит за левую границу
+    const popoverElementCopy = popoverElement;
+    popoverElementCopy.style.top = `${top}px`;
+    popoverElementCopy.style.left = `${left}px`;
+
     if (left < 10) {
-      popoverElement.style.left = '10px';
+      popoverElementCopy.style.left = '10px';
     }
-    
-    // Убедимся, что popover не выходит за правую границу
+
     const maxLeft = document.documentElement.clientWidth - popoverRect.width - 10;
     if (left > maxLeft) {
-      popoverElement.style.left = `${maxLeft}px`;
+      popoverElementCopy.style.left = `${maxLeft}px`;
     }
   }
 }
